@@ -1,0 +1,1384 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Mi Rutina</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;600;700;900&family=Barlow:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0a;
+    --surface: #141414;
+    --surface2: #1e1e1e;
+    --border: #2a2a2a;
+    --accent: #e8f026;
+    --accent2: #ff5c35;
+    --text: #f0f0f0;
+    --muted: #666;
+    --radius: 12px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Barlow', sans-serif;
+    min-height: 100vh;
+    font-size: 15px;
+  }
+
+  /* ── HEADER ── */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 20px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  header h1 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 22px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  header h1 span { color: var(--accent); }
+  .week-badge {
+    background: var(--accent);
+    color: #000;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  /* ── WEEK SELECTOR ── */
+  .week-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.8);
+    z-index: 200;
+    align-items: flex-end;
+    justify-content: center;
+  }
+  .week-modal.open { display: flex; }
+  .week-panel {
+    background: var(--surface2);
+    border-radius: var(--radius) var(--radius) 0 0;
+    padding: 24px 20px;
+    width: 100%;
+    max-width: 480px;
+  }
+  .week-panel h3 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 18px;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+    color: var(--accent);
+  }
+  .week-grid {
+    display: grid;
+    grid-template-columns: repeat(4,1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .week-btn {
+    background: var(--surface);
+    border: 2px solid var(--border);
+    color: var(--text);
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    padding: 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    text-transform: uppercase;
+    transition: all .15s;
+  }
+  .week-btn.active, .week-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .week-btn.descarga { border-color: var(--accent2); color: var(--accent2); }
+  .close-modal-btn {
+    width: 100%;
+    background: var(--border);
+    border: none;
+    color: var(--muted);
+    padding: 12px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'Barlow', sans-serif;
+    font-size: 14px;
+  }
+
+  /* ── DAY TABS ── */
+  .day-tabs {
+    display: flex;
+    gap: 0;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--border);
+    scrollbar-width: none;
+    padding: 0 4px;
+    background: var(--surface);
+    position: sticky;
+    top: 57px;
+    z-index: 90;
+  }
+  .day-tabs::-webkit-scrollbar { display: none; }
+  .day-tab {
+    flex: 0 0 auto;
+    padding: 14px 16px 12px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+    transition: all .15s;
+  }
+  .day-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* ── WORKOUT VIEW ── */
+  .workout-view { padding: 16px 16px 120px; }
+
+  .workout-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .workout-day-num {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 48px;
+    line-height: 1;
+    color: var(--accent);
+    opacity: .3;
+  }
+  .workout-day-info h2 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 26px;
+    text-transform: uppercase;
+  }
+  .workout-day-info p { color: var(--muted); font-size: 13px; }
+
+  /* ── EXERCISE CARD ── */
+  .exercise-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 12px;
+    overflow: hidden;
+    transition: border-color .15s;
+  }
+  .exercise-card.done { border-color: #2a3a1a; }
+  .exercise-card.done .card-header { opacity: .6; }
+
+  .card-header {
+    padding: 14px 16px;
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .card-num {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 24px;
+    color: var(--muted);
+    min-width: 28px;
+    line-height: 1;
+    padding-top: 2px;
+  }
+  .card-info { flex: 1 }
+  .card-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 17px;
+    line-height: 1.2;
+    margin-bottom: 4px;
+  }
+  .card-prescription {
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .card-actions {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    padding-top: 2px;
+  }
+  .btn-video {
+    background: var(--accent2);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 14px;
+    flex-shrink: 0;
+    text-decoration: none;
+  }
+  .btn-expand {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    border-radius: 6px;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 16px;
+    flex-shrink: 0;
+    transition: all .15s;
+  }
+  .btn-expand.open { color: var(--accent); border-color: var(--accent); }
+
+  /* ── SETS PANEL ── */
+  .sets-panel {
+    display: none;
+    padding: 0 16px 16px;
+    border-top: 1px solid var(--border);
+  }
+  .sets-panel.open { display: block; }
+
+  .sets-table { width: 100%; border-collapse: collapse; }
+  .sets-table th {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    color: var(--muted);
+    padding: 10px 0 8px;
+    text-align: left;
+  }
+  .sets-table td { padding: 5px 0; vertical-align: middle; }
+  .set-num {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    color: var(--muted);
+    font-size: 15px;
+    width: 28px;
+  }
+  .set-type-label {
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    border-radius: 4px;
+    text-transform: uppercase;
+    white-space: nowrap;
+    width: 80px;
+  }
+  .set-type-label.top { background: rgba(232,240,38,.15); color: var(--accent); }
+  .set-type-label.backoff { background: rgba(255,92,53,.15); color: var(--accent2); }
+  .set-type-label.normal { background: rgba(255,255,255,.07); color: var(--muted); }
+
+  .input-field {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 7px;
+    padding: 8px 10px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 600;
+    font-size: 16px;
+    width: 70px;
+    text-align: center;
+    -moz-appearance: textfield;
+    transition: border-color .15s;
+  }
+  .input-field:focus { outline: none; border-color: var(--accent); }
+  .input-field::placeholder { color: var(--muted); font-weight: 400; }
+  input[type=number]::-webkit-inner-spin-button,
+  input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; }
+
+  .set-done-btn {
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    border-radius: 7px;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 16px;
+    transition: all .15s;
+    flex-shrink: 0;
+    margin-left: 4px;
+  }
+  .set-done-btn.checked { background: #1a3a0a; border-color: #4caf50; color: #4caf50; }
+
+  .rir-badge {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    white-space: nowrap;
+    min-width: 46px;
+    text-align: center;
+  }
+
+  .card-done-bar {
+    height: 3px;
+    background: var(--border);
+    border-radius: 2px;
+    margin: 10px 0 0;
+    overflow: hidden;
+  }
+  .card-done-fill {
+    height: 100%;
+    background: #4caf50;
+    border-radius: 2px;
+    transition: width .3s;
+  }
+
+  /* ── NOTES ── */
+  .notes-area {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-family: 'Barlow', sans-serif;
+    font-size: 13px;
+    width: 100%;
+    resize: none;
+    margin-top: 12px;
+  }
+  .notes-area:focus { outline: none; border-color: var(--muted); }
+
+  /* ── GLOSSARY ── */
+  .glossary {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 12px;
+  }
+  .glossary h3 {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 18px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+  .term { margin-bottom: 12px; }
+  .term strong {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--accent2);
+    display: block;
+    margin-bottom: 3px;
+    text-transform: uppercase;
+  }
+  .term p { font-size: 13px; color: #aaa; line-height: 1.5; }
+
+  /* ── BOTTOM NAV ── */
+  .bottom-nav {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    background: var(--surface);
+    border-top: 1px solid var(--border);
+    display: flex;
+    z-index: 100;
+  }
+  .nav-btn {
+    flex: 1;
+    padding: 12px 4px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 10px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .3px;
+    border: none;
+    background: none;
+    transition: color .15s;
+  }
+  .nav-btn.active { color: var(--accent); }
+  .nav-icon { font-size: 20px; line-height: 1; }
+
+  /* ── SCREENS ── */
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  /* ── PROGRESS OVERVIEW ── */
+  .progress-header {
+    padding: 20px 16px 4px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 26px;
+    text-transform: uppercase;
+  }
+  .progress-header span { color: var(--accent); }
+  .stat-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    padding: 16px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+  }
+  .stat-card .stat-val {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 900;
+    font-size: 36px;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .stat-card .stat-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 4px;
+    text-transform: uppercase;
+    font-weight: 500;
+  }
+  .exercise-log {
+    padding: 0 16px 120px;
+  }
+  .log-entry {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+  }
+  .log-entry .log-name {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    margin-bottom: 6px;
+  }
+  .log-sets { display: flex; flex-wrap: wrap; gap: 6px; }
+  .log-set {
+    background: var(--surface2);
+    border-radius: 5px;
+    padding: 3px 8px;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: 'Barlow Condensed', sans-serif;
+    color: var(--accent);
+  }
+  .log-set.empty { color: var(--muted); }
+  .empty-log {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .empty-log .big { font-size: 40px; margin-bottom: 12px; }
+
+  /* ── VIDEO MODAL ── */
+  .video-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.92);
+    z-index: 300;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 20px;
+  }
+  .video-modal.open { display: flex; }
+  .video-title {
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 16px;
+    text-align: center;
+    margin-bottom: 12px;
+    color: var(--text);
+    max-width: 480px;
+    line-height: 1.3;
+  }
+  .video-wrapper {
+    width: 100%;
+    max-width: 480px;
+    aspect-ratio: 9/16;
+    max-height: 60vh;
+    border-radius: 12px;
+    overflow: hidden;
+    background: #000;
+  }
+  .video-wrapper iframe {
+    width: 100%;
+    height: 100%;
+    border: none;
+    display: block;
+  }
+  .video-close {
+    margin-top: 16px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 12px 32px;
+    border-radius: 8px;
+    font-family: 'Barlow Condensed', sans-serif;
+    font-weight: 700;
+    font-size: 15px;
+    text-transform: uppercase;
+    cursor: pointer;
+    letter-spacing: .5px;
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<header>
+  <h1>Mi <span>Rutina</span></h1>
+  <div class="week-badge" onclick="openWeekModal()">SEMANA <span id="currentWeekLabel">1</span></div>
+</header>
+
+<!-- WEEK MODAL -->
+<div class="week-modal" id="weekModal" onclick="closeWeekModal(event)">
+  <div class="week-panel">
+    <h3>Seleccionar Semana</h3>
+    <div class="week-grid">
+      <button class="week-btn active" onclick="selectWeek(1)">S1</button>
+      <button class="week-btn" onclick="selectWeek(2)">S2</button>
+      <button class="week-btn" onclick="selectWeek(3)">S3</button>
+      <button class="week-btn" onclick="selectWeek(4)">S4</button>
+      <button class="week-btn" onclick="selectWeek(5)">S5</button>
+      <button class="week-btn" onclick="selectWeek(6)">S6</button>
+      <button class="week-btn descarga" onclick="selectWeek(7)">DESC</button>
+    </div>
+    <button class="close-modal-btn" onclick="closeWeekModal()">Cerrar</button>
+  </div>
+</div>
+
+<!-- VIDEO MODAL -->
+<div class="video-modal" id="videoModal" onclick="closeVideoModal(event)">
+  <div class="video-title" id="videoTitle"></div>
+  <div class="video-wrapper">
+    <iframe id="videoFrame" src="" allowfullscreen allow="autoplay; encrypted-media"></iframe>
+  </div>
+  <button class="video-close" onclick="closeVideoModal()">✕ Cerrar</button>
+</div>
+
+<!-- SCREENS -->
+<div id="screenWorkout" class="screen active">
+  <!-- DAY TABS -->
+  <div class="day-tabs" id="dayTabs"></div>
+  <div class="workout-view" id="workoutContent"></div>
+</div>
+
+<div id="screenProgress" class="screen">
+  <div class="progress-header">Mi <span>Progreso</span></div>
+  <div class="stat-grid" id="statGrid"></div>
+  <div class="exercise-log" id="exerciseLog"></div>
+</div>
+
+<div id="screenGlosario" class="screen">
+  <div class="workout-view">
+    <div class="glossary">
+      <h3>📖 Glosario</h3>
+      <div class="term"><strong>Top Set</strong><p>La serie más importante — generalmente la más pesada. Buscar el mejor desempeño sacando el número de repeticiones objetivo.</p></div>
+      <div class="term"><strong>Back Off</strong><p>Series secundarias después del top set. Se baja el peso para sacar más repeticiones a mayor intensidad relativa.</p></div>
+      <div class="term"><strong>RIR (Reps In Reserve)</strong><p>Repeticiones dejadas en reserva al terminar una serie. RIR 1 = una rep más en el tanque. RIR 0 = no podría sacar una más. RIR Fallo = no completaste la última.</p></div>
+      <div class="term"><strong>Rest Pause</strong><p>Técnica de alta intensidad: al terminar la última serie, descansas 30 seg y luego sacas una serie extra al fallo con el mismo peso.</p></div>
+      <div class="term"><strong>?(N)</strong><p>El <strong>?</strong> es el peso que tú ingresas. El número entre paréntesis es el RIR objetivo. Ejemplo: <em>3x?(1)</em> = 3 series, el peso que elijas, llegando a RIR 1.</p></div>
+    </div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <button class="nav-btn active" id="navWorkout" onclick="switchScreen('workout')">
+    <span class="nav-icon">💪</span>Entrenar
+  </button>
+  <button class="nav-btn" id="navProgress" onclick="switchScreen('progress')">
+    <span class="nav-icon">📊</span>Progreso
+  </button>
+  <button class="nav-btn" id="navGlosario" onclick="switchScreen('glosario')">
+    <span class="nav-icon">📖</span>Glosario
+  </button>
+</div>
+
+<script>
+// ────────────────────────────────────────────────────────────
+// DATA — extraído del xlsx
+// ────────────────────────────────────────────────────────────
+const DAYS = [
+  {
+    id: 1, name: "Upper Day", emoji: "🔼",
+    exercises: [
+      {
+        name: "Remo gironda agarre prono - énfasis espalda alta",
+        reps: "Top set: 5-6 reps / Back off: 6-8 reps",
+        video: "https://youtube.com/shorts/A3yGkJOnuBc",
+        weeks: [
+          "top set: 1x?(1) / Back off: 2x?(1)",
+          "top set: 1x?(1) / back off: 1x?(1) / 1x?(0)",
+          "top set: 1x?(1) / Back off: 2x?(0)",
+          "top set: 1x?(0) / back off: 2x?(0)",
+          "top set: 1x?(0) / back off: 2x?(0)",
+          "top set: 1x?(0) / back off: 2x?(0)",
+          "top set: 1x?(3) / resto: 1x?(2)"
+        ]
+      },
+      {
+        name: "Press banca plano con barra",
+        reps: "Top set: 5-6 reps / Back off: 6-8 reps",
+        video: "https://youtube.com/shorts/yDaqEu8hEvU",
+        weeks: [
+          "top set: 1x?(2) / back off: 2x?(2)",
+          "top set: 1x?(2) / back off: 2x?(1)",
+          "top set: 1x?(2) / back off: 2x?(1)",
+          "top set: 1x?(2) / back off: 2x?(1)",
+          "top set: 1x?(2) / back off: 2x?(1)",
+          "top set: 1x?(2) / back off: 2x?(1)",
+          "top set: 1x?(3) / resto: 1x?(2)"
+        ]
+      },
+      {
+        name: "Jalón unilateral en polea alta sentado en banco inclinado 60º",
+        reps: "8-10 reps",
+        video: "https://youtube.com/shorts/qljxEkiqmWI",
+        weeks: ["3x?(fallo)","3x?(fallo)","3x?(fallo)","3x?(fallo)","3x?(fallo)","3x?(fallo)","2x?(1)"]
+      },
+      {
+        name: "Pec deck o cruces en polea",
+        reps: "10-12 reps",
+        video: "https://youtube.com/shorts/_6GZNBOlvZw",
+        weeks: ["3x?(fallo)","3x?(fallo)","3x?(fallo)","3x?(fallo)","3x?(fallo)","3x?(fallo)","2x?(1)"]
+      },
+      {
+        name: "Elevaciones laterales con mancuernas — banco inclinado 60° como restricción",
+        reps: ">12 reps",
+        video: "https://youtube.com/shorts/_6GZNBOlvZw",
+        weeks: ["3x?(fallo)","3x?(fallo)","3x?(fallo)","3x?(fallo)","3x?(fallo)","3x?(fallo)","2x?(1)"]
+      },
+      {
+        name: "Curl sentado en banco predicador al revés",
+        reps: "Top set: 8-10 reps / Back off: 10-12 reps",
+        video: "https://youtube.com/shorts/CUeQOHtygPA",
+        weeks: [
+          "top set: 1x?(1) / back off: 2x?(1)",
+          "top set: 1x?(1) / back off: 2x?(1)",
+          "top set: 1x?(1) / back off: 1x?(1) / 1x?(0)",
+          "top set: 1x?(1) / back off: 1x?(1) / 1x?(0)",
+          "top set: 1x?(1) / back off: 2x?(0)",
+          "top set: 1x?(1) / back off: 2x?(0)",
+          "top set: 1x?(3) / resto: 1x?(2)"
+        ]
+      },
+      {
+        name: "Curl bayesian en polea",
+        reps: "10-12 reps",
+        video: "https://youtube.com/shorts/AiYV8uwl_Qg",
+        weeks: ["3x?(fallo)","3x?(fallo)","3x?(fallo)","3x?(fallo)","3x?(fallo)","3x?(fallo)","2x?(1)"]
+      },
+      {
+        name: "Press francés con mancuernas",
+        reps: "Top set: 8-10 reps / Back off: 10-12 reps",
+        video: "https://youtube.com/shorts/hxQDAEziAp8",
+        weeks: [
+          "top set: 1x?(1) / back off: 2x?(1)",
+          "top set: 1x?(1) / back off: 2x?(1)",
+          "top set: 1x?(1) / back off: 1x?(1) / 1x?(0)",
+          "top set: 1x?(1) / back off: 1x?(1) / 1x?(0)",
+          "top set: 1x?(1) / back off: 2x?(0)",
+          "top set: 1x?(1) / back off: 2x?(0)",
+          "top set: 1x?(3) / resto: 1x?(2)"
+        ]
+      },
+      {
+        name: "Extensión de tríceps katana en polea baja con muñequera",
+        reps: "8-10 reps",
+        video: "https://youtube.com/shorts/Mr7yOAg75aU",
+        weeks: ["4x?(fallo)","4x?(fallo)","4x?(fallo)","4x?(fallo)","4x?(fallo)","4x?(fallo)","2x?(2)"]
+      },
+      {
+        name: "Cable crunch abs",
+        reps: "Al fallo",
+        video: "https://youtube.com/shorts/xHDvAWDUXBQ",
+        weeks: ["3x?(fallo)","3x?(fallo)","3x?(fallo)","3x?(fallo)","3x?(fallo)","3x?(fallo)","2x?(1)"]
+      }
+    ]
+  },
+  {
+    id: 2, name: "Leg Day", emoji: "🦵",
+    exercises: [
+      {
+        name: "Elevaciones de talones en máquina",
+        reps: "12-15 reps",
+        video: "https://youtube.com/shorts/I7TowOwYlt8",
+        weeks: ["4x?(fallo)","4x?(fallo)","4x?(fallo)","4x?(fallo)","4x?(fallo)","4x?(fallo)","2x?(2)"]
+      },
+      {
+        name: "Aducción de cadera en máquina",
+        reps: "12-15 reps",
+        video: "https://youtube.com/shorts/MtW5VT9Ys5o",
+        weeks: ["3x?(fallo)","3x?(fallo)","3x?(fallo)","3x?(fallo)","3x?(fallo)","3x?(fallo)","2x?(1)"]
+      },
+      {
+        name: "Sentadilla libre o máquina Smith",
+        reps: "Top set: 7-11 reps / Back off: 11-13 reps",
+        video: "https://youtube.com/shorts/WTsGrUegGME",
+        weeks: [
+          "top set: 1x?(2) / back off: 1x?(2)",
+          "top set: 1x?(2) / back off: 1x?(1)",
+          "top set: 1x?(1) / back off: 1x?(1)",
+          "top set: 1x?(1) / back off: 1x?(1)",
+          "top set: 1x?(1) / back off: 1x?(0)",
+          "top set: 1x?(1) / back off: 1x?(0)",
+          "top set: 1x?(3) / resto: 1x?(2)"
+        ]
+      },
+      {
+        name: "Extensión de rodilla en máquina",
+        reps: "12-15 reps",
+        video: "https://youtube.com/shorts/3_IZFB_oi9E",
+        weeks: ["3x?(1)","1x?(1)/2x?(0)","2x?(0)","1x?(0)/1x?(fallo)","2x?(fallo)","2x?(fallo)","2x?(1)"]
+      },
+      {
+        name: "Curl femoral en máquina",
+        reps: "12-15 reps",
+        video: "https://youtube.com/shorts/QyO6fVnVGUw",
+        weeks: ["2x?(1)","1x?(1)/1x?(0)","2x?(0)","1x?(0)/1x?(fallo)","2x?(fallo)","2x?(fallo)","2x?(1)"]
+      },
+      {
+        name: "Sentadilla búlgara — pierna adelantada, tronco inclinado (glúteo)",
+        reps: "Top set: 6-8 reps / Back off: 8-10 reps",
+        video: "https://youtube.com/shorts/fDny63C-xG8",
+        weeks: [
+          "top set: 1x?(1) / back off: 2x?(1)",
+          "top set: 1x?(1) / back off: 2x?(1)",
+          "top set: 1x?(1) / back off: 1x?(1) / 1x?(0)",
+          "top set: 1x?(1) / resto: 1x?(1) / 1x?(0)",
+          "top set: 1x?(1) / back off: 2x?(0)",
+          "top set: 1x?(1) / back off: 2x?(0)",
+          "top set: 1x?(3) / resto: 1x?(2)"
+        ]
+      }
+    ]
+  },
+  {
+    id: 3, name: "Pull Day", emoji: "↩️",
+    exercises: [
+      {
+        name: "Dominadas lastradas",
+        reps: "Top set: 4-5 reps / Back off: 5-9 reps",
+        video: "https://youtube.com/shorts/tQc3FQ-b-u8",
+        weeks: [
+          "top set: 1x?(1) / back off: 2x?(1)",
+          "top set: 1x?(1) / back off: 2x?(1)",
+          "top set: 1x?(1) / back off: 1x?(1) / 1x?(0)",
+          "top set: 1x?(1) / back off: 1x?(1) / 1x?(0)",
+          "top set: 1x?(1) / back off: 2x?(0)",
+          "top set: 1x?(1) / back off: 2x?(0)",
+          "top set: 1x?(3) / resto: 1x?(2)"
+        ]
+      },
+      {
+        name: "Remo horizontal unilateral en polea baja",
+        reps: "Top set: 8-10 reps / Back off: 10-15 reps",
+        video: "https://youtube.com/shorts/n9fBlnJb8EQ",
+        weeks: [
+          "top set: 1x?(1) / back off: 1x?(1)",
+          "top set: 1x?(1) / back off: 1x?(1)",
+          "top set: 1x?(1) / back off: 1x?(0)",
+          "top set: 1x?(1) / back off: 1x?(0)",
+          "top set: 1x?(0) / back off: 1x?(0)",
+          "top set: 1x?(0) / back off: 1x?(0)",
+          "top set: 1x?(3) / resto: 1x?(2)"
+        ]
+      },
+      {
+        name: "Pullover unilateral polea — altura de los ojos, pégate cerca",
+        reps: "10-15 reps",
+        video: "https://youtube.com/shorts/Lzih--lGj84",
+        weeks: [
+          "2x?(fallo) + 1 rest pause en la última",
+          "2x?(fallo) + 1 rest pause en la última",
+          "2x?(fallo) + 1 rest pause en la última",
+          "2x?(fallo) + 1 rest pause en la última",
+          "2x?(fallo) + 1 rest pause en la última",
+          "2x?(fallo) + 1 rest pause en la última",
+          "2x?(2)"
+        ]
+      },
+      {
+        name: "Reverse flye unilateral delt posterior",
+        reps: "12-15 reps",
+        video: "https://www.youtube.com/shorts/T605v1BN5-k",
+        weeks: [
+          "2x?(fallo) + 1 rest pause en la última",
+          "2x?(fallo) + 1 rest pause en la última",
+          "2x?(fallo) + 1 rest pause en la última",
+          "2x?(fallo) + 1 rest pause en la última",
+          "2x?(fallo) + 1 rest pause en la última",
+          "2x?(fallo) + 1 rest pause en la última",
+          "2x?(2)"
+        ]
+      },
+      {
+        name: "Curl martillo a una mano con mancuerna",
+        reps: "Top set: 8-10 reps / Back off: 10-12 reps",
+        video: "https://youtube.com/shorts/vlcMiC4tiJA",
+        weeks: [
+          "top set: 1x?(1) / back off: 2x?(1)",
+          "top set: 1x?(1) / back off: 2x?(1)",
+          "top set: 1x?(1) / back off: 1x?(1) / 1x?(0)",
+          "top set: 1x?(1) / back off: 1x?(1) / 1x?(0)",
+          "top set: 1x?(1) / back off: 2x?(0)",
+          "top set: 1x?(1) / back off: 2x?(0)",
+          "top set: 1x?(3) / resto: 1x?(2)"
+        ]
+      },
+      {
+        name: "Curl unilateral en banco scott con mancuerna",
+        reps: "10-12 reps",
+        video: "https://youtube.com/shorts/PIR-NDV_YGI",
+        weeks: ["2x?(1)","1x?(1)/1x?(0)","2x?(0)","1x?(0)/1x?(fallo)","2x?(fallo)+rest pause","2x?(fallo)+rest pause","2x?(2)"]
+      },
+      {
+        name: "Curl bayesian en polea altura a la cadera",
+        reps: "10-12 reps",
+        video: "https://youtube.com/shorts/AiYV8uwl_Qg",
+        weeks: ["2x?(fallo)","2x?(fallo)","2x?(fallo)","2x?(fallo)","2x?(fallo)","2x?(fallo)","2x?(2)"]
+      },
+      {
+        name: "Reverse crunch en banco",
+        reps: "Al fallo",
+        video: "https://youtube.com/shorts/wY0WWB_Ex0Q",
+        weeks: ["3x?(fallo)","3x?(fallo)","3x?(fallo)","3x?(fallo)","3x?(fallo)","3x?(fallo)","2x?(1)"]
+      }
+    ]
+  },
+  {
+    id: 4, name: "Push Day", emoji: "↗️",
+    exercises: [
+      {
+        name: "Press inclinado máquina Smith",
+        reps: "Top set: 6-8 reps / Back off: 8-10 reps",
+        video: "https://youtube.com/shorts/GwbHgaxYhsI",
+        weeks: [
+          "top set: 1x?(1) / back off: 2x?(1)",
+          "top set: 1x?(1) / back off: 1x?(1) / 1x?(0)",
+          "top set: 1x?(1) / Back off: 2x?(0)",
+          "top set: 1x?(0) / back off: 2x?(0)",
+          "top set: 1x?(0) / back off: 2x?(0)",
+          "top set: 1x?(0) / back off: 2x?(0)",
+          "top set: 1x?(3) / resto: 1x?(2)"
+        ]
+      },
+      {
+        name: "Press plano en máquina Smith — pausa 1 seg en estiramiento",
+        reps: "Top set: 6-8 reps / Back off: 8-10 reps",
+        video: "https://youtube.com/shorts/d0f1Hird7bU",
+        weeks: [
+          "top set: 1x?(1) / back off: 1x?(1)",
+          "top set: 1x?(1) / back off: 1x?(1)",
+          "top set: 1x?(1) / back off: 1x?(0)",
+          "top set: 1x?(1) / back off: 1x?(0)",
+          "top set: 1x?(0) / back off: 1x?(0)",
+          "top set: 1x?(0) / back off: 1x?(0)",
+          "2x?(2)"
+        ]
+      },
+      {
+        name: "Cruces en polea pecho",
+        reps: "10-12 reps",
+        video: "https://youtube.com/shorts/xuPLTh4j8Fo",
+        weeks: ["3x?(fallo)","3x?(fallo)","3x?(fallo)","3x?(fallo)","3x?(fallo)","3x?(fallo)","2x?(1)"]
+      },
+      {
+        name: "Press militar en máquina — banco inclinado 75°",
+        reps: "Top set: 8-10 reps / Back off: 10-12 reps",
+        video: "https://youtube.com/shorts/p2bu7Abe3DQ",
+        weeks: [
+          "top set: 1x?(1) / back off: 1x?(1)",
+          "top set: 1x?(1) / resto: 1x?(1)",
+          "top set: 1x?(1) / back off: 1x?(0)",
+          "top set: 1x?(1) / back off: 1x?(0)",
+          "top set: 1x?(0) / back off: 1x?(0)",
+          "top set: 1x?(0) / back off: 1x?(0)",
+          "top set: 1x?(3) / resto: 1x?(2)"
+        ]
+      },
+      {
+        name: "Elevaciones laterales en polea con muñequera — altura cadera, cruzadas",
+        reps: "12-15 reps",
+        video: "https://youtube.com/shorts/U63eW5xHzI4",
+        weeks: ["3x?(fallo)","3x?(fallo)","3x?(fallo)","3x?(fallo)","3x?(fallo)","3x?(fallo)","2x?(2)"]
+      },
+      {
+        name: "Extensión de tríceps sentado en máquina — codos adelante",
+        reps: "Top set: 8-10 reps / Back off: 10-12 reps",
+        video: "https://youtube.com/shorts/3OaqF6uj494",
+        weeks: [
+          "top set: 1x?(1) / back off: 2x?(1)",
+          "top set: 1x?(1) / back off: 2x?(1)",
+          "top set: 1x?(1) / back off: 1x?(1) / 1x?(0)",
+          "top set: 1x?(1) / back off: 1x?(1) / 1x?(0)",
+          "top set: 1x?(1) / back off: 2x?(0)",
+          "top set: 1x?(1) / back off: 2x?(0)",
+          "top set: 1x?(3) / resto: 1x?(2)"
+        ]
+      },
+      {
+        name: "Extensión unilateral de tríceps de espaldas a la polea",
+        reps: "8-10 reps",
+        video: "https://youtube.com/shorts/zZDgfrA2dCs",
+        weeks: [
+          "3x?(1) + 1 rest pause en la última",
+          "2x?(1)/1x?(0) + 1 rest pause en la última",
+          "1x?(1)/2x?(0) + 1 rest pause en la última",
+          "3x?(0) + 1 rest pause en la última",
+          "3x?(0) + 1 rest pause en la última",
+          "3x?(0) + 1 rest pause en la última",
+          "2x?(2)"
+        ]
+      }
+    ]
+  },
+  {
+    id: 5, name: "Leg Day 2", emoji: "🦵🦵",
+    exercises: [
+      {
+        name: "Elevaciones de talones en máquina",
+        reps: "12-15 reps",
+        video: "https://youtube.com/shorts/I7TowOwYlt8",
+        weeks: ["4x?(fallo)","4x?(fallo)","4x?(fallo)","4x?(fallo)","4x?(fallo)","4x?(fallo)","2x?(2)"]
+      },
+      {
+        name: "Aducción de cadera en máquina",
+        reps: "12-15 reps",
+        video: "https://youtube.com/shorts/MtW5VT9Ys5o",
+        weeks: ["3x?(fallo)","3x?(fallo)","3x?(fallo)","3x?(fallo)","3x?(fallo)","3x?(fallo)","2x?(1)"]
+      },
+      {
+        name: "Prensa a 45°",
+        reps: "Top set: 8-10 reps / Back off: 10-14 reps",
+        video: "https://youtube.com/shorts/WFHo6eGIkuQ",
+        weeks: [
+          "top set: 1x?(1) / back off: 2x?(1)",
+          "top set: 1x?(1) / back off: 2x?(1)",
+          "top set: 1x?(1) / resto: 1x?(1) / 1x?(0)",
+          "top set: 1x?(1) / back off: 1x?(1) / 1x?(0)",
+          "top set: 1x?(1) / back off: 2x?(0)",
+          "top set: 1x?(1) / back off: 2x?(0)",
+          "top set: 1x?(3) / resto: 1x?(2)"
+        ]
+      },
+      {
+        name: "Extensión de rodilla en máquina",
+        reps: "12-15 reps",
+        video: "https://youtube.com/shorts/3_IZFB_oi9E",
+        weeks: ["3x?(1)","1x?(1)/2x?(0)","2x?(0)","1x?(0)/1x?(fallo)","2x?(fallo)","2x?(fallo)","2x?(1)"]
+      },
+      {
+        name: "Curl femoral en máquina",
+        reps: "12-15 reps",
+        video: "https://youtube.com/shorts/QyO6fVnVGUw",
+        weeks: ["3x?(1)","1x?(1)/2x?(0)","2x?(0)","1x?(0)/1x?(fallo)","2x?(fallo)","2x?(fallo)","2x?(1)"]
+      },
+      {
+        name: "RDL con mancuernas",
+        reps: "Top set: 8-10 reps / Resto: 10-12 reps",
+        video: "https://youtube.com/shorts/elX-QpiU4MQ",
+        weeks: [
+          "top set: 1x?(1) / resto: 2x?(1)",
+          "top set: 1x?(1) / resto: 2x?(1)",
+          "top set: 1x?(1) / resto: 1x?(1) / 1x?(0)",
+          "top set: 1x?(1) / resto: 1x?(1) / 1x?(0)",
+          "top set: 1x?(1) / resto: 2x?(0)",
+          "top set: 1x?(1) / resto: 2x?(0)",
+          "top set: 1x?(3) / resto: 1x?(2)"
+        ]
+      }
+    ]
+  }
+];
+
+// ────────────────────────────────────────────────────────────
+// STATE
+// ────────────────────────────────────────────────────────────
+let currentWeek = 1; // 1-7 (7=descarga)
+let currentDay = 0;
+let currentScreen = 'workout';
+
+// Storage key format: "log_{dayId}_{weekIdx}_{exIdx}_{setIdx}"
+function storageKey(dayId, weekIdx, exIdx, setIdx, field) {
+  return `gym_${dayId}_w${weekIdx}_e${exIdx}_s${setIdx}_${field}`;
+}
+
+function save(key, val) {
+  try { localStorage.setItem(key, val); } catch(e){}
+}
+function load(key) {
+  try { return localStorage.getItem(key); } catch(e){ return null; }
+}
+
+// ────────────────────────────────────────────────────────────
+// PARSE SETS from prescription string
+// ────────────────────────────────────────────────────────────
+function parseSets(prescription) {
+  const sets = [];
+  // Split by '/'
+  const parts = prescription.split('/').map(s=>s.trim());
+  for (const part of parts) {
+    // Detect top set / back off / resto / rest pause
+    const lower = part.toLowerCase();
+    let type = 'normal';
+    if (lower.includes('top set')) type = 'top';
+    else if (lower.includes('back off') || lower.includes('backoff') || lower.includes('resto')) type = 'backoff';
+
+    // Extract NxRIR patterns: e.g. "2x?(1)" or "3x?(fallo)"
+    const regex = /(\d+)x\?\(([^)]+)\)/g;
+    let m;
+    while ((m = regex.exec(part)) !== null) {
+      const count = parseInt(m[1]);
+      const rir = m[2];
+      for (let i = 0; i < count; i++) {
+        sets.push({ type, rir });
+      }
+    }
+    // rest pause note
+    if (lower.includes('rest pause')) {
+      if (sets.length > 0) sets[sets.length-1].restPause = true;
+    }
+  }
+  return sets;
+}
+
+// ────────────────────────────────────────────────────────────
+// BUILD UI
+// ────────────────────────────────────────────────────────────
+function buildDayTabs() {
+  const tabs = document.getElementById('dayTabs');
+  tabs.innerHTML = '';
+  DAYS.forEach((day, idx) => {
+    const tab = document.createElement('div');
+    tab.className = 'day-tab' + (idx === currentDay ? ' active' : '');
+    tab.textContent = `${day.emoji} ${day.name}`;
+    tab.onclick = () => { currentDay = idx; buildDayTabs(); buildWorkout(); };
+    tabs.appendChild(tab);
+  });
+}
+
+function buildWorkout() {
+  const day = DAYS[currentDay];
+  const weekIdx = currentWeek - 1; // 0-based
+  const container = document.getElementById('workoutContent');
+
+  let html = `
+    <div class="workout-header">
+      <div class="workout-day-num">${day.id}</div>
+      <div class="workout-day-info">
+        <h2>${day.emoji} ${day.name}</h2>
+        <p>${day.exercises.length} ejercicios · ${currentWeek === 7 ? 'Descarga' : 'Semana '+currentWeek}</p>
+      </div>
+    </div>
+  `;
+
+  day.exercises.forEach((ex, exIdx) => {
+    const prescription = ex.weeks[weekIdx] || ex.weeks[0];
+    const sets = parseSets(prescription);
+    const totalSets = sets.length;
+    
+    // count done sets
+    let doneSets = 0;
+    sets.forEach((_, sIdx) => {
+      if (load(storageKey(day.id, weekIdx, exIdx, sIdx, 'done')) === '1') doneSets++;
+    });
+    const pct = totalSets > 0 ? Math.round(doneSets/totalSets*100) : 0;
+    const allDone = pct === 100 && totalSets > 0;
+
+    html += `
+      <div class="exercise-card ${allDone ? 'done' : ''}" id="card_${exIdx}">
+        <div class="card-header" onclick="toggleCard(${exIdx})">
+          <div class="card-num">${exIdx+1}</div>
+          <div class="card-info">
+            <div class="card-name">${ex.name}</div>
+            <div class="card-prescription">${prescription}</div>
+            <div class="card-done-bar"><div class="card-done-fill" style="width:${pct}%"></div></div>
+          </div>
+          <div class="card-actions" onclick="event.stopPropagation()">
+            <button class="btn-video" onclick="openVideo('${ex.video}','${ex.name.replace(/'/g,`'`)}')">▶</button>
+            <div class="btn-expand" id="expand_${exIdx}">+</div>
+          </div>
+        </div>
+        <div class="sets-panel" id="panel_${exIdx}">
+          <table class="sets-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Tipo</th>
+                <th>Kg</th>
+                <th>Reps</th>
+                <th>RIR</th>
+                <th>✓</th>
+              </tr>
+            </thead>
+            <tbody>
+    `;
+
+    sets.forEach((set, sIdx) => {
+      const savedKg = load(storageKey(day.id, weekIdx, exIdx, sIdx, 'kg')) || '';
+      const savedReps = load(storageKey(day.id, weekIdx, exIdx, sIdx, 'reps')) || '';
+      const isDone = load(storageKey(day.id, weekIdx, exIdx, sIdx, 'done')) === '1';
+      const typeLabel = set.type === 'top' ? '<span class="set-type-label top">Top Set</span>' :
+                        set.type === 'backoff' ? '<span class="set-type-label backoff">Back Off</span>' :
+                        '<span class="set-type-label normal">Serie</span>';
+      const rirTxt = set.rir === 'fallo' ? '🔴 Fallo' : `RIR ${set.rir}`;
+      const rpTag = set.restPause ? ' <small style="color:#e8f026;font-size:10px">+RP</small>' : '';
+
+      html += `
+        <tr>
+          <td class="set-num">${sIdx+1}</td>
+          <td>${typeLabel}</td>
+          <td><input class="input-field" type="number" min="0" step="0.5" placeholder="kg"
+            value="${savedKg}"
+            onchange="saveField(${day.id},${weekIdx},${exIdx},${sIdx},'kg',this.value,${exIdx})"></td>
+          <td><input class="input-field" type="number" min="0" placeholder="reps"
+            value="${savedReps}"
+            onchange="saveField(${day.id},${weekIdx},${exIdx},${sIdx},'reps',this.value,${exIdx})"></td>
+          <td><div class="rir-badge">${rirTxt}${rpTag}</div></td>
+          <td>
+            <button class="set-done-btn ${isDone?'checked':''}"
+              onclick="toggleSetDone(${day.id},${weekIdx},${exIdx},${sIdx},${exIdx},this)">
+              ${isDone?'✓':'○'}
+            </button>
+          </td>
+        </tr>
+      `;
+    });
+
+    const savedNote = load(storageKey(day.id, weekIdx, exIdx, 0, 'note')) || '';
+    html += `
+            </tbody>
+          </table>
+          <textarea class="notes-area" rows="2" placeholder="Notas (opcional)..."
+            onchange="saveField(${day.id},${weekIdx},${exIdx},0,'note',this.value,${exIdx})">${savedNote}</textarea>
+        </div>
+      </div>
+    `;
+  });
+
+  container.innerHTML = html;
+}
+
+function toggleCard(exIdx) {
+  const panel = document.getElementById(`panel_${exIdx}`);
+  const btn = document.getElementById(`expand_${exIdx}`);
+  const isOpen = panel.classList.contains('open');
+  panel.classList.toggle('open', !isOpen);
+  btn.textContent = isOpen ? '+' : '−';
+  btn.classList.toggle('open', !isOpen);
+}
+
+function saveField(dayId, weekIdx, exIdx, sIdx, field, val, cardIdx) {
+  save(storageKey(dayId, weekIdx, exIdx, sIdx, field), val);
+}
+
+function toggleSetDone(dayId, weekIdx, exIdx, sIdx, cardIdx, btn) {
+  const key = storageKey(dayId, weekIdx, exIdx, sIdx, 'done');
+  const isDone = load(key) === '1';
+  const newVal = isDone ? '0' : '1';
+  save(key, newVal);
+  btn.classList.toggle('checked', !isDone);
+  btn.textContent = !isDone ? '✓' : '○';
+  // update progress bar
+  const day = DAYS[currentDay];
+  const ex = day.exercises[exIdx];
+  const prescription = ex.weeks[weekIdx] || ex.weeks[0];
+  const sets = parseSets(prescription);
+  let doneSets = 0;
+  sets.forEach((_,i) => { if(load(storageKey(dayId,weekIdx,exIdx,i,'done'))==='1') doneSets++; });
+  const pct = sets.length > 0 ? Math.round(doneSets/sets.length*100) : 0;
+  const fill = document.querySelector(`#card_${cardIdx} .card-done-fill`);
+  if (fill) fill.style.width = pct + '%';
+  const card = document.getElementById(`card_${cardIdx}`);
+  if (card) card.classList.toggle('done', pct === 100 && sets.length > 0);
+}
+
+// ────────────────────────────────────────────────────────────
+// VIDEO MODAL
+// ────────────────────────────────────────────────────────────
+function getYouTubeEmbedUrl(url) {
+  // Extract video ID from youtube.com/shorts/ID or youtu.be/ID or youtube.com/watch?v=ID
+  const patterns = [
+    /youtube\.com\/shorts\/([a-zA-Z0-9_-]+)/,
+    /youtu\.be\/([a-zA-Z0-9_-]+)/,
+    /youtube\.com\/watch\?v=([a-zA-Z0-9_-]+)/,
+    /youtube\.com\/embed\/([a-zA-Z0-9_-]+)/
+  ];
+  for (const p of patterns) {
+    const m = url.match(p);
+    if (m) return `https://www.youtube.com/embed/${m[1]}?autoplay=1&rel=0`;
+  }
+  return null;
+}
+
+function openVideo(url, name) {
+  const embedUrl = getYouTubeEmbedUrl(url);
+  if (!embedUrl) return;
+  document.getElementById('videoTitle').textContent = name;
+  document.getElementById('videoFrame').src = embedUrl;
+  document.getElementById('videoModal').classList.add('open');
+}
+
+function closeVideoModal(e) {
+  if (!e || e.target === document.getElementById('videoModal') || e.target.classList.contains('video-close')) {
+    document.getElementById('videoFrame').src = '';
+    document.getElementById('videoModal').classList.remove('open');
+  }
+}
+
+// ────────────────────────────────────────────────────────────
+// WEEK MODAL
+// ────────────────────────────────────────────────────────────
+function openWeekModal() {
+  document.getElementById('weekModal').classList.add('open');
+  // update active buttons
+  document.querySelectorAll('.week-btn').forEach((b,i) => {
+    const w = i < 6 ? i+1 : 7;
+    b.classList.toggle('active', w === currentWeek);
+  });
+}
+function closeWeekModal(e) {
+  if (!e || e.target === document.getElementById('weekModal') || !e.target.closest('.week-panel') || e.target.classList.contains('close-modal-btn')) {
+    document.getElementById('weekModal').classList.remove('open');
+  }
+}
+function selectWeek(w) {
+  currentWeek = w;
+  document.getElementById('currentWeekLabel').textContent = w === 7 ? 'DESC' : w;
+  closeWeekModal();
+  buildWorkout();
+}
+
+// ────────────────────────────────────────────────────────────
+// SCREENS
+// ────────────────────────────────────────────────────────────
+function switchScreen(screen) {
+  currentScreen = screen;
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  if (screen === 'workout') {
+    document.getElementById('screenWorkout').classList.add('active');
+    document.getElementById('navWorkout').classList.add('active');
+  } else if (screen === 'progress') {
+    document.getElementById('screenProgress').classList.add('active');
+    document.getElementById('navProgress').classList.add('active');
+    buildProgress();
+  } else if (screen === 'glosario') {
+    document.getElementById('screenGlosario').classList.add('active');
+    document.getElementById('navGlosario').classList.add('active');
+  }
+}
+
+// ────────────────────────────────────────────────────────────
+// PROGRESS
+// ────────────────────────────────────────────────────────────
+function buildProgress() {
+  let totalSets = 0, doneSets = 0, loggedKg = 0, entries = [];
+
+  DAYS.forEach(day => {
+    day.exercises.forEach((ex, exIdx) => {
+      for (let weekIdx = 0; weekIdx < 7; weekIdx++) {
+        const prescription = ex.weeks[weekIdx] || ex.weeks[0];
+        const sets = parseSets(prescription);
+        sets.forEach((_, sIdx) => {
+          const key = storageKey(day.id, weekIdx, exIdx, sIdx, 'done');
+          const kgKey = storageKey(day.id, weekIdx, exIdx, sIdx, 'kg');
+          totalSets++;
+          if (load(key) === '1') {
+            doneSets++;
+            const kg = parseFloat(load(kgKey)) || 0;
+            loggedKg += kg;
+            entries.push({
+              dayName: day.name,
+              exName: ex.name,
+              week: weekIdx+1,
+              set: sIdx+1,
+              kg: load(kgKey) || '—',
+              reps: load(storageKey(day.id,weekIdx,exIdx,sIdx,'reps')) || '—'
+            });
+          }
+        });
+      }
+    });
+  });
+
+  document.getElementById('statGrid').innerHTML = `
+    <div class="stat-card"><div class="stat-val">${doneSets}</div><div class="stat-label">Series completadas</div></div>
+    <div class="stat-card"><div class="stat-val">${Math.round(doneSets/Math.max(totalSets,1)*100)}%</div><div class="stat-label">Completado total</div></div>
+    <div class="stat-card"><div class="stat-val">${Math.round(loggedKg).toLocaleString()}</div><div class="stat-label">Kg totales movidos</div></div>
+    <div class="stat-card"><div class="stat-val">${entries.length}</div><div class="stat-label">Sets registrados</div></div>
+  `;
+
+  const logEl = document.getElementById('exerciseLog');
+  if (entries.length === 0) {
+    logEl.innerHTML = '<div class="empty-log"><div class="big">💪</div>Aún no tienes registros. ¡Empieza a entrenar!</div>';
+    return;
+  }
+
+  // Group by exercise
+  const byEx = {};
+  entries.forEach(e => {
+    const k = `${e.dayName} — ${e.exName}`;
+    if (!byEx[k]) byEx[k] = [];
+    byEx[k].push(e);
+  });
+
+  let html = '';
+  Object.keys(byEx).forEach(k => {
+    const exEntries = byEx[k];
+    html += `<div class="log-entry">
+      <div class="log-name">${k}</div>
+      <div class="log-sets">
+    `;
+    exEntries.slice(-10).forEach(e => {
+      const filled = e.kg !== '—' || e.reps !== '—';
+      html += `<div class="log-set ${filled?'':'empty'}">S${e.week} · ${e.kg}kg × ${e.reps}r</div>`;
+    });
+    html += '</div></div>';
+  });
+  logEl.innerHTML = html;
+}
+
+// ────────────────────────────────────────────────────────────
+// INIT
+// ────────────────────────────────────────────────────────────
+buildDayTabs();
+buildWorkout();
+</script>
+</body>
+</html>
